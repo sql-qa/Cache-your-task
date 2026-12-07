@@ -1,6 +1,8 @@
 import json 
 import sys
 
+from datetime import datetime
+
 data_bank = "tasks.json"
 
 task = sys.argv[1:]
@@ -17,7 +19,7 @@ def get():
             return json.load(get_action)
     except FileNotFoundError:
         return {
-            "ID": 1,
+            "next_id": 1,
             "tasks": []
         }
 
@@ -25,3 +27,22 @@ def save_task(data):
     with open(data_bank,"w") as get_action:
         json.dump(data,get_action, indent=3)
 
+if action == "add":
+    data = get()
+
+    now = datetime.now().isoformat()
+
+    new_task = {
+        "id": data["next_id"],
+        "description": " ".join(do),
+        "status": "todo",
+        "createdAt": now,
+        "updatedAt": now,
+    }
+
+    data["tasks"].append(new_task)
+    data["next_id"] += 1
+
+    save_task(data)
+
+    print(f"Task added successfully (ID: {new_task['id']})")
