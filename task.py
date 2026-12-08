@@ -27,11 +27,22 @@ def get():
             "next_id": 1,
             "tasks": []
         }
+    except json.JSONDecodeError:
+        print(f"Error: {data_bank} is corrupted or unreadable.")
+        sys.exit(1)
 
 
 def save_task(data):
     with open(data_bank, "w") as get_action:
         json.dump(data, get_action, indent=3)
+
+
+def parse_id(value):
+    try:
+        return int(value)
+    except ValueError:
+        print(f"Error: '{value}' is not a valid task ID. IDs are numbers.")
+        sys.exit(1)
 
 
 if action == "add":
@@ -74,7 +85,7 @@ elif action == "update":
         print('Error: update needs an ID and a description. Example: task-cli update 1 "New text"')
         sys.exit(1)
 
-    task_id = int(do[0])
+    task_id = parse_id(do[0])
     new_description = " ".join(do[1:])
     find = get()
 
@@ -97,8 +108,8 @@ elif action == "delete":
         print("Error: delete needs a task ID. Example: task-cli delete 1")
         sys.exit(1)
 
+    delete_id = parse_id(do[0])
     remove = get()
-    delete_id = int(do[0])
 
     deleted = False
     for d in remove['tasks']:
@@ -118,8 +129,8 @@ elif action == "mark-in-progress":
         print("Error: mark-in-progress needs a task ID. Example: task-cli mark-in-progress 1")
         sys.exit(1)
 
+    status_id = parse_id(do[0])
     status_change = get()
-    status_id = int(do[0])
 
     is_marked = False
     for update in status_change['tasks']:
@@ -140,8 +151,8 @@ elif action == "mark-done":
         print("Error: mark-done needs a task ID. Example: task-cli mark-done 1")
         sys.exit(1)
 
+    status_id = parse_id(do[0])
     status_change = get()
-    status_id = int(do[0])
 
     is_done = False
     for update in status_change['tasks']:
