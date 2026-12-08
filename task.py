@@ -101,21 +101,21 @@ elif action == "update":
 
     task_id = parse_id(do[0])
     new_description = " ".join(do[1:])
-    find = get()
+    
+    find = client.sismember("tasks",task_id)
 
-    found = False
-    for finds in find['tasks']:
-        if finds['id'] == task_id:
-            finds['description'] = new_description
-            finds['updatedAt'] = datetime.now().isoformat()
-            found = True
-            break
 
-    if found:
-        save_task(find)
-        print(f"Task {task_id} updated successfully.")
-    else:
+    if not find:
         print(f"Task {task_id} not found.")
+        sys.exit(1)
+
+    client.hset(f"task:{task_id}", mapping={
+        "description": new_description,
+        "updatedAt": datetime.now().isoformat(),
+    })
+
+    print(f"Task {task_id} updated successfully.")
+
 
 elif action == "delete":
     if len(do) < 1:
