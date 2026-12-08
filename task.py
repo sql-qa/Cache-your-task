@@ -123,20 +123,18 @@ elif action == "delete":
         sys.exit(1)
 
     delete_id = parse_id(do[0])
-    remove = get()
+    exists = client.sismember("tasks", delete_id)
+    remove = client.smembers("tasks")
+    if not exists:
+        print(f"Task {exists} not found.")
+        sys.exit
 
-    deleted = False
-    for d in remove['tasks']:
-        if d['id'] == delete_id:
-            remove['tasks'].remove(d)
-            deleted = True
-            break
+    client.delete(f"Task:{delete_id}")
+    client.srem("tasks",delete_id)
 
-    if deleted:
-        save_task(remove)
-        print(f"Task {delete_id} deleted successfully.")
-    else:
-        print(f"Task {delete_id} not found.")
+    if client.scard("tasks") == 0:
+        client.delete("next_id")
+    print(f"Task {delete_id} deleted successfully.")
 
 elif action == "mark-in-progress":
     if len(do) < 1:
