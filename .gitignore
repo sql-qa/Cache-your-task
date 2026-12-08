@@ -2,3 +2,4 @@ venv/
 tasks.json
 __pycache__/
 task_tracker.py
+redis_test.py

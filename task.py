@@ -172,3 +172,4 @@ else:
     print(f"Unknown command '{action}'.")
     print("Commands: add, update, delete, mark-in-progress, mark-done, list")
     sys.exit(1)
+
