@@ -86,6 +86,23 @@ elif action == "delete":
             
     if deleted:
         save_task(remove)
+
         print(f"Task {delete_id} deleted succesfully.")
     else:
         print(f"Task {delete_id} not found.")
+
+elif action == "mark-done":
+    status_change = get()
+    status_id = int(do[0])
+
+    is_done = False
+    for update in status_change['tasks']:
+        if update['id'] == status_id:
+            update['status'] = 'done'
+            is_done = True
+            break
+    if is_done:
+        save_task(status_change)
+        print(f"Task {status_id} marked as done.")
+    else:
+        print(f"Task {status_id} not found.")
