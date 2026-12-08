@@ -160,21 +160,17 @@ elif action == "mark-done":
         sys.exit(1)
 
     status_id = parse_id(do[0])
-    status_change = get()
+    exists = client.sismember("tasks",status_id)
 
-    is_done = False
-    for update in status_change['tasks']:
-        if update['id'] == status_id:
-            update['status'] = 'done'
-            update['updatedAt'] = datetime.now().isoformat()
-            is_done = True
-            break
-
-    if is_done:
-        save_task(status_change)
-        print(f"Task {status_id} marked as done.")
-    else:
+    if not exists:
         print(f"Task {status_id} not found.")
+        sys.exit(1)
+
+    client.hset(f"task:{status_id}",mapping={
+        "status":"done",
+        "updatedAt": datetime.now().isoformat(),
+    })
+    print(f"Task {status_id} marked as done.")
 
 else:
     print(f"Unknown command '{action}'.")
