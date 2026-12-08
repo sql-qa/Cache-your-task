@@ -50,9 +50,13 @@ elif action == "list":
     todo = get()
     if not todo.get('tasks'):
         print("Your to-do list is empty!")
+    
     else:
         for item in todo['tasks']:
-              print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
+            if not do or item['status'] == do[0]:
+                print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
+                             
+        
 
 elif action == "update":
     task_id = int(do[0])
