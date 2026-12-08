@@ -8,7 +8,7 @@ import os
 host = os.environ.get("REDIS_HOST", "localhost")
 port = int(os.environ.get("REDIS_PORT", 6379))
 
-client = redis.Redis(host=host, port=port, socket_connect_timeout=2)
+client = redis.Redis(host=host, port=port, socket_connect_timeout=2,decode_responses=True,)
 
 try:
     result = client.ping()
@@ -83,11 +83,14 @@ elif action == "list":
         print(f"Invalid status '{do[0]}'. Use: todo, in-progress, or done.")
         sys.exit(1)
 
-    todo = get()
-    if not todo.get('tasks'):
+    redis_list = client.smembers("tasks")
+    
+    if not redis_list:
         print("Your to-do list is empty!")
     else:
-        for item in todo['tasks']:
+        for item in redis_list:
+            red_item = int(item)
+            item = client.hgetall(f"task:{red_item}")
             if not do or item['status'] == do[0]:
                 print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
 
