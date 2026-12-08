@@ -72,3 +72,20 @@ elif action == "update":
         print(f"Task {task_id} updated successfully.")
     else:
         print(f"Task {task_id} not found.")
+
+elif action == "delete":
+    remove = get()
+    delete_id = int(do[0])
+
+    deleted = False
+    for d in remove['tasks']:
+        if d['id'] == delete_id:
+            remove['tasks'].remove(d)
+            deleted = True
+            break
+            
+    if deleted:
+        save_task(remove)
+        print(f"Task {delete_id} deleted succesfully.")
+    else:
+        print(f"Task {delete_id} not found.")
