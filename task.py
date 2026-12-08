@@ -142,21 +142,17 @@ elif action == "mark-in-progress":
         sys.exit(1)
 
     status_id = parse_id(do[0])
-    status_change = get()
+    exists = client.sismember("tasks",status_id)
 
-    is_marked = False
-    for update in status_change['tasks']:
-        if update['id'] == status_id:
-            update['status'] = 'in-progress'
-            update['updatedAt'] = datetime.now().isoformat()
-            is_marked = True
-            break
-
-    if is_marked:
-        save_task(status_change)
-        print(f"Task {status_id} marked as in-progress.")
-    else:
+    if not exists:
         print(f"Task {status_id} not found.")
+        sys.exit(1)
+
+    client.hset(f"Task: {status_id}",mapping={
+        "status":"in-progress",
+        "updatedAt":datetime.now().isoformat(),
+    })
+    print(f" Task {status_id} marked as in-progress.")
 
 elif action == "mark-done":
     if len(do) < 1:
