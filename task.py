@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
 import json
 import sys
-
 from datetime import datetime
+import redis
+import os
+
+host = os.environ.get("REDIS_HOST", "localhost")
+port = int(os.environ.get("REDIS_PORT", 6379))
+
+client = redis.Redis(host=host, port=port, socket_connect_timeout=2)
+
+try:
+    result = client.ping()
+except (redis.exceptions.ConnectionError, redis.exceptions.TimeoutError):
+    print(f"Error: cannot connect to Redis at {host}:{port}")
+    sys.exit(1)
 
 data_bank = "tasks.json"
 valid_statuses = ["todo", "in-progress", "done"]
@@ -50,22 +62,21 @@ if action == "add":
         print('Error: add needs a description. Example: task-cli add "Buy groceries"')
         sys.exit(1)
 
-    data = get()
+    new_id = client.incr("next_id")
     now = datetime.now().isoformat()
 
     new_task = {
-        "id": data["next_id"],
+        "id": new_id,
         "description": " ".join(do),
         "status": "todo",
         "createdAt": now,
         "updatedAt": now,
     }
 
-    data["tasks"].append(new_task)
-    data["next_id"] += 1
+    client.hset(f"task:{new_id}", mapping=new_task)
+    client.sadd("tasks",new_id)
 
-    save_task(data)
-    print(f"Task added successfully (ID: {new_task['id']})")
+    print(f"Task added successfully (ID: {new_id})")
 
 elif action == "list":
     if do and do[0] not in valid_statuses:
