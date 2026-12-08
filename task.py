@@ -10,7 +10,7 @@ task = sys.argv[1:]
 action = task[0]
 do = task[1:]
 
-print(f"1->{action}")
+print(f"{action}")
 print(f"{do}")
 
 def get():
@@ -46,3 +46,11 @@ if action == "add":
     save_task(data)
 
     print(f"Task added successfully (ID: {new_task['id']})")
+
+elif action == "list":
+    todo = get()
+    if not todo.get('tasks'):
+        print("Your to-do list is empty!")
+    else:
+        for item in todo['tasks']:
+              print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
