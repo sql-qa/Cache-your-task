@@ -119,10 +119,13 @@ elif action == "delete":
             break
 
     if deleted:
+        if not remove['tasks']:
+            remove['next_id'] = 1
         save_task(remove)
         print(f"Task {delete_id} deleted successfully.")
     else:
         print(f"Task {delete_id} not found.")
+        sys.exit(1)
 
 elif action == "mark-in-progress":
     if len(do) < 1:
