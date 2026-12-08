@@ -10,8 +10,7 @@ task = sys.argv[1:]
 action = task[0]
 do = task[1:]
 
-print(f"{action}")
-print(f"{do}")
+
 
 def get():
     try:
@@ -54,3 +53,22 @@ elif action == "list":
     else:
         for item in todo['tasks']:
               print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
+
+elif action == "update":
+    task_id = int(do[0])
+    new_description = " ".join(do[1:])
+    find = get()
+
+    found = False
+    for finds in find['tasks']:
+        if finds['id'] == task_id:
+            finds['description'] = new_description
+            finds['updatedAt'] = datetime.now().isoformat()
+            found = True
+            break
+
+    if found:
+        save_task(find)
+        print(f"Task {task_id} updated successfully.")
+    else:
+        print(f"Task {task_id} not found.")
