@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json
+
 import sys
 from datetime import datetime
 import redis
@@ -30,23 +30,6 @@ action = task[0]
 do = task[1:]
 
 
-def get():
-    try:
-        with open(data_bank, "r") as get_action:
-            return json.load(get_action)
-    except FileNotFoundError:
-        return {
-            "next_id": 1,
-            "tasks": []
-        }
-    except json.JSONDecodeError:
-        print(f"Error: {data_bank} is corrupted or unreadable.")
-        sys.exit(1)
-
-
-def save_task(data):
-    with open(data_bank, "w") as get_action:
-        json.dump(data, get_action, indent=3)
 
 
 def parse_id(value):
@@ -88,9 +71,15 @@ elif action == "list":
     if not redis_list:
         print("Your to-do list is empty!")
     else:
+        required = ['id',"description","status"]
         for item in redis_list:
             red_item = int(item)
             item = client.hgetall(f"task:{red_item}")
+
+            if not all(field in item for field in required):
+                print(f"Warning: task {red_item} is missing data and was skipped.", file=sys.stderr)
+                continue
+
             if not do or item['status'] == do[0]:
                 print(f"{item['id']} -----> Status: {item['status']}   {item['description']}")
 
