@@ -1,5 +1,4 @@
-#!/home/quon/Cache-your-task/venv/bin/python3
-
+#!/usr/bin/env python3
 import sys
 from datetime import datetime
 import redis
