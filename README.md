@@ -3,11 +3,15 @@
 
 <h3 align="left"> Description</h3>
 
-I created a tool that will let users manage tasks throughout the day. This tool allows users to enter tasks from the command line. Tasks are saved to a tasks.json file in the folder you run it from. Tasks are set to todo when added, and can be marked in-progress or done. 
+I created a tool that will let users manage tasks throughout the day. This tool allows users to enter tasks from the command line. <s>Tasks are saved to a tasks.json file in the folder you run it from.</s> Tasks are set to todo when added, and can be marked in-progress or done.
+
+Tasks are now stored in Redis! So, the initial goal was to use JSON. But, i wanted something better. I wanted to store this data for fast retrieval. Reason being, i didn't use a service like AWS or Azure. This can be used locally, or even production if you want it to. 
+
 
 <h3 align="left"> Requirements</h3>
 
 Python3 and linux
+Install Redis and import Redis on task file.
 
 <h3 align="left"> Installation</h3>
 
@@ -16,6 +20,9 @@ Clone the repo and go into the folder
 ```
 git clone git@github.com:sql-qa/Cache-your-task.git
 cd Cache-your-task
+
+create the venv and pip install -r requirements.txt
+create a venv in the project folder
 ```
 
 Make the script executable
@@ -43,6 +50,9 @@ Check it worked
 ```
 which task-cli
 ```
+
+Redis 
+- The tool connects to Redis at localhost:6379 by default, but you can point it somewhere else by setting REDIS_HOST and REDIS_PORT, like REDIS_HOST=10.0.0.5 task-cli list.
 
 <h3 align="left"> Usage</h3>
 
@@ -106,5 +116,9 @@ Each task looks like this
 
 The file also keeps track of the next ID, so deleted task numbers never get reused.
 
-<h3 align="left"> Project</h3>
+<h3 align="left"> Storage</h3>
+
+Don't forget to replace the tasks.json section
+Each task is saved as a hash at task:<id>, the IDs are kept in a set called tasks, and next_id uses INCR so two adds at the same time never get the same ID, and it resets when the last task is deleted.
+
 
