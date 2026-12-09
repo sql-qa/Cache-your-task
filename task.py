@@ -112,12 +112,12 @@ elif action == "delete":
 
     delete_id = parse_id(do[0])
     exists = client.sismember("tasks", delete_id)
-    remove = client.smembers("tasks")
+ 
     if not exists:
-        print(f"Task {exists} not found.")
-        sys.exit
+        print(f"Task {delete_id} not found.")
+        sys.exit(1)
 
-    client.delete(f"Task:{delete_id}")
+    client.delete(f"task:{delete_id}")
     client.srem("tasks",delete_id)
 
     if client.scard("tasks") == 0:
@@ -136,7 +136,7 @@ elif action == "mark-in-progress":
         print(f"Task {status_id} not found.")
         sys.exit(1)
 
-    client.hset(f"Task: {status_id}",mapping={
+    client.hset(f"task:{status_id}",mapping={
         "status":"in-progress",
         "updatedAt":datetime.now().isoformat(),
     })
